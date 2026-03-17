@@ -1,0 +1,50 @@
+# ─── Universe ───
+universe:
+  index: "SP500"               # S&P 500 constituents
+  start_date: "2005-01-01"
+  end_date: "2024-12-31"
+  min_market_cap: 1.0e9        # $1B floor (avoid microcaps)
+  min_trading_days: 252        # 1 year of history required
+  price_floor: 5.0             # exclude penny stocks
+
+# ─── Factors ───
+factors:
+  momentum:
+    lookback: 252              # 12 months
+    skip: 21                   # skip most recent month (short-term reversal)
+  value:
+    metric: "book_to_market"   # B/M ratio
+  size:
+    metric: "log_market_cap"
+  quality:
+    metric: "roe"
+  low_vol:
+    window: 63                 # 3-month realized vol
+
+# ─── Cross-Sectional Model ───
+model:
+  method: "fama_macbeth"       # or "ridge", "lasso", "elastic_net"
+  newey_west_lags: 6           # NW lag truncation
+  winsorize_pct: 0.01          # 1st/99th percentile winsorization
+  standardize: true            # z-score factors cross-sectionally
+
+  # Regularization (only if method != fama_macbeth)
+  regularization:
+    alpha_grid: [0.001, 0.01, 0.1, 1.0, 10.0]
+    cv_splits: 5               # expanding-window CV folds
+    l1_ratio: 0.5              # elastic net mixing (1=lasso, 0=ridge)
+
+# ─── Backtest ───
+backtest:
+  rebalance_freq: "monthly"    # "monthly" or "weekly"
+  n_quantiles: 10              # decile portfolios
+  weighting: "equal"           # "equal" or "value"
+  transaction_cost_bps: 5      # per leg, one-way
+  max_turnover: 0.5            # optional turnover cap
+
+# ─── Output ───
+output:
+  results_dir: "results/"
+  save_portfolios: true
+  save_factor_returns: true
+  plot: true
